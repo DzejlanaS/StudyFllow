@@ -1,11 +1,12 @@
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    FlatList,
-    StyleSheet,
-    Text,
-    View,
-    useWindowDimensions,
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
 } from "react-native";
 
 import { useTheme } from "../hooks/useTheme";
@@ -44,9 +45,16 @@ export default function TaskList({ tasks }: TaskListProps) {
           gap * (columns - 1)) /
         columns;
 
+  const handleTaskPress = (task: Task) => {
+    router.push(`/task/${task.id}` as any);
+  };
+
   const renderTask = ({ item }: { item: Task }) => (
     <View style={{ width: cardWidth }}>
-      <TaskCard task={item} />
+      <TaskCard
+        task={item}
+        onPress={() => handleTaskPress(item)}
+      />
     </View>
   );
 

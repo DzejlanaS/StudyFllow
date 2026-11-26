@@ -1,11 +1,5 @@
-import { useColorScheme } from "react-native";
-import { Colors } from "../constants/theme";
+import { useThemeContext } from "../context/ThemeContext";
 
 export function useTheme() {
-  const scheme = useColorScheme() ?? "light";
-
-  return {
-    scheme,
-    colors: Colors[scheme],
-  };
+  return useThemeContext();
 }
