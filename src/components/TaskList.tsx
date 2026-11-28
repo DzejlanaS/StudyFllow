@@ -15,9 +15,13 @@ import TaskCard from "./TaskCard";
 
 type TaskListProps = {
   tasks: Task[];
+  scrollEnabled?: boolean;
 };
 
-export default function TaskList({ tasks }: TaskListProps) {
+export default function TaskList({
+  tasks,
+  scrollEnabled = false,
+}: TaskListProps) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
 
@@ -46,7 +50,7 @@ export default function TaskList({ tasks }: TaskListProps) {
         columns;
 
   const handleTaskPress = (task: Task) => {
-    router.push(`/task/${task.id}` as any);
+    router.push(`/task/${task.id}`);
   };
 
   const renderTask = ({ item }: { item: Task }) => (
@@ -112,8 +116,13 @@ export default function TaskList({ tasks }: TaskListProps) {
         columns > 1 ? styles.columnWrapper : undefined
       }
       ListEmptyComponent={renderEmpty}
-      scrollEnabled={false}
+      scrollEnabled={scrollEnabled}
       showsVerticalScrollIndicator={false}
+      contentContainerStyle={
+        scrollEnabled
+          ? styles.scrollContent
+          : undefined
+      }
     />
   );
 }
@@ -121,6 +130,10 @@ export default function TaskList({ tasks }: TaskListProps) {
 const styles = StyleSheet.create({
   columnWrapper: {
     gap: 16,
+  },
+
+  scrollContent: {
+    paddingBottom: 30,
   },
 
   stateContainer: {

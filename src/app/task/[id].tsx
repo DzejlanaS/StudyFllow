@@ -1,18 +1,49 @@
 import { useLocalSearchParams } from "expo-router";
-import { ScrollView, StyleSheet } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+} from "react-native";
 
 import TaskDetails from "../../components/TaskDetails";
-import { mockTasks } from "../../data/tasks";
+import { useTasks } from "../../context/TaskContext";
+import { useTheme } from "../../hooks/useTheme";
 
 export default function TaskDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id } = useLocalSearchParams<{
+    id: string;
+  }>();
 
-  const task = mockTasks.find(
+  const { colors } = useTheme();
+  const { tasks } = useTasks();
+
+  const task = tasks.find(
     (item) => item.id.toString() === id
   );
 
   if (!task) {
-    return null;
+    return (
+      <ScrollView
+        contentContainerStyle={[
+          styles.notFound,
+          {
+            backgroundColor:
+              colors.background,
+          },
+        ]}
+      >
+        <Text
+          style={[
+            styles.notFoundText,
+            {
+              color: colors.text,
+            },
+          ]}
+        >
+          Task not found
+        </Text>
+      </ScrollView>
+    );
   }
 
   return (
@@ -28,5 +59,16 @@ export default function TaskDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
+  },
+
+  notFound: {
+    flexGrow: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  notFoundText: {
+    fontSize: 18,
+    fontWeight: "600",
   },
 });

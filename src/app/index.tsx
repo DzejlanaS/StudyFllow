@@ -11,30 +11,36 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import TaskList from "../components/TaskList";
-import { mockTasks } from "../data/tasks";
+import { useTasks } from "../context/TaskContext";
 import { useTheme } from "../hooks/useTheme";
 
 export default function Index() {
   const { colors } = useTheme();
+  const { tasks } = useTasks();
   const { width } = useWindowDimensions();
 
-  const completedTasks = mockTasks.filter(
+  const completedTasks = tasks.filter(
     (task) => task.completed
   ).length;
 
-  const pendingTasks = mockTasks.length - completedTasks;
+  const pendingTasks =
+    tasks.length - completedTasks;
 
-  const highPriorityTasks = mockTasks.filter(
-    (task) => task.priority === "High" && !task.completed
+  const highPriorityTasks = tasks.filter(
+    (task) =>
+      task.priority === "High" && !task.completed
   ).length;
 
-  const horizontalPadding = width >= 600 ? 32 : 20;
+  const horizontalPadding =
+    width >= 600 ? 32 : 20;
 
   return (
     <SafeAreaView
       style={[
         styles.safeArea,
-        { backgroundColor: colors.background },
+        {
+          backgroundColor: colors.background,
+        },
       ]}
     >
       <ScrollView
@@ -47,12 +53,16 @@ export default function Index() {
         ]}
         showsVerticalScrollIndicator={false}
       >
+        {/* HEADER */}
         <View style={styles.topHeader}>
           <View style={styles.brandContainer}>
             <View
               style={[
                 styles.logoBox,
-                { backgroundColor: colors.primary },
+                {
+                  backgroundColor:
+                    colors.primary,
+                },
               ]}
             >
               <Ionicons
@@ -62,11 +72,15 @@ export default function Index() {
               />
             </View>
 
-            <View style={styles.brandTextContainer}>
+            <View
+              style={styles.brandTextContainer}
+            >
               <Text
                 style={[
                   styles.logoText,
-                  { color: colors.text },
+                  {
+                    color: colors.text,
+                  },
                 ]}
                 numberOfLines={1}
               >
@@ -76,7 +90,9 @@ export default function Index() {
               <Text
                 style={[
                   styles.logoSubtitle,
-                  { color: colors.muted },
+                  {
+                    color: colors.muted,
+                  },
                 ]}
                 numberOfLines={1}
               >
@@ -90,12 +106,15 @@ export default function Index() {
               style={({ pressed }) => [
                 styles.iconButton,
                 {
-                  backgroundColor: colors.card,
+                  backgroundColor:
+                    colors.card,
                   borderColor: colors.muted,
                 },
                 pressed && styles.pressed,
               ]}
-              onPress={() => router.push("/notifications")}
+              onPress={() =>
+                router.push("/notifications")
+              }
             >
               <Ionicons
                 name="notifications-outline"
@@ -103,26 +122,41 @@ export default function Index() {
                 color={colors.text}
               />
 
-              <View style={styles.notificationDot} />
+              <View
+                style={styles.notificationDot}
+              />
             </Pressable>
 
             <Pressable
               style={({ pressed }) => [
                 styles.profileButton,
-                { backgroundColor: colors.primary },
+                {
+                  backgroundColor:
+                    colors.primary,
+                },
                 pressed && styles.pressed,
               ]}
-              onPress={() => router.push("/profile")}
+              onPress={() =>
+                router.push("/profile")
+              }
             >
-              <Text style={styles.profileLetter}>D</Text>
+              <Text
+                style={styles.profileLetter}
+              >
+                D
+              </Text>
             </Pressable>
           </View>
         </View>
 
+        {/* HERO */}
         <View
           style={[
             styles.hero,
-            { backgroundColor: colors.primary },
+            {
+              backgroundColor:
+                colors.primary,
+            },
           ]}
         >
           <View style={styles.heroContent}>
@@ -134,23 +168,32 @@ export default function Index() {
               Welcome back! 👋
             </Text>
 
-            <Text style={styles.heroDescription}>
-              Stay organized, keep track of your tasks, and make
-              progress toward your academic goals.
+            <Text
+              style={styles.heroDescription}
+            >
+              Stay organized, keep track of
+              your tasks, and make progress
+              toward your academic goals.
             </Text>
 
             {highPriorityTasks > 0 && (
-              <View style={styles.priorityBadge}>
+              <View
+                style={styles.priorityBadge}
+              >
                 <Ionicons
                   name="flash-outline"
                   size={20}
                   color="#FFFFFF"
                 />
 
-                <Text style={styles.priorityText}>
+                <Text
+                  style={styles.priorityText}
+                >
                   {highPriorityTasks} high priority{" "}
-                  {highPriorityTasks === 1 ? "task" : "tasks"} need
-                  your attention
+                  {highPriorityTasks === 1
+                    ? "task"
+                    : "tasks"}{" "}
+                  need your attention
                 </Text>
               </View>
             )}
@@ -164,12 +207,17 @@ export default function Index() {
           />
         </View>
 
+        {/* OVERVIEW */}
         <View style={styles.overviewHeader}>
-          <View style={styles.overviewTextContainer}>
+          <View
+            style={styles.overviewTextContainer}
+          >
             <Text
               style={[
                 styles.sectionTitle,
-                { color: colors.text },
+                {
+                  color: colors.text,
+                },
               ]}
             >
               Your overview
@@ -178,11 +226,14 @@ export default function Index() {
             <Text
               style={[
                 styles.sectionSubtitle,
-                { color: colors.muted },
+                {
+                  color: colors.muted,
+                },
               ]}
               numberOfLines={2}
             >
-              A quick look at your study progress
+              A quick look at your study
+              progress
             </Text>
           </View>
 
@@ -191,7 +242,9 @@ export default function Index() {
               styles.todayButton,
               pressed && styles.pressed,
             ]}
-            onPress={() => router.push("/today")}
+            onPress={() =>
+              router.push("/today")
+            }
           >
             <Ionicons
               name="calendar-outline"
@@ -202,7 +255,9 @@ export default function Index() {
             <Text
               style={[
                 styles.todayText,
-                { color: colors.primary },
+                {
+                  color: colors.primary,
+                },
               ]}
             >
               Today
@@ -210,6 +265,7 @@ export default function Index() {
           </Pressable>
         </View>
 
+        {/* STATS */}
         <View style={styles.statsContainer}>
           <View
             style={[
@@ -234,7 +290,7 @@ export default function Index() {
             </View>
 
             <Text style={styles.statNumber}>
-              {mockTasks.length}
+              {tasks.length}
             </Text>
 
             <Text style={styles.statLabel}>
@@ -280,7 +336,9 @@ export default function Index() {
             ]}
           >
             <View style={styles.statTopRow}>
-              <View style={styles.completedIcon}>
+              <View
+                style={styles.completedIcon}
+              >
                 <Ionicons
                   name="checkmark-circle-outline"
                   size={25}
@@ -305,26 +363,38 @@ export default function Index() {
           </View>
         </View>
 
+        {/* MY TASKS HEADER */}
         <View style={styles.tasksHeader}>
           <View style={styles.tasksTitleRow}>
-            <View
+            <Pressable
               style={[
                 styles.tasksIcon,
-                { backgroundColor: "#E8EEF6" },
+                {
+                  backgroundColor:
+                    "#E8EEF6",
+                },
               ]}
+              onPress={() =>
+                router.push("/(tabs)/tasks")
+              }
+              hitSlop={10}
             >
               <Ionicons
                 name="list-outline"
                 size={30}
                 color={colors.primary}
               />
-            </View>
+            </Pressable>
 
-            <View>
+            <View
+              style={styles.tasksTextContainer}
+            >
               <Text
                 style={[
                   styles.tasksTitle,
-                  { color: colors.text },
+                  {
+                    color: colors.text,
+                  },
                 ]}
               >
                 My Tasks
@@ -333,17 +403,48 @@ export default function Index() {
               <Text
                 style={[
                   styles.tasksSubtitle,
-                  { color: colors.muted },
+                  {
+                    color: colors.muted,
+                  },
                 ]}
               >
                 Stay on top of your assignments
               </Text>
             </View>
+
+            {/* ADD TASK BUTTON */}
+            <Pressable
+              style={({ pressed }) => [
+                styles.addTaskButton,
+                {
+                  backgroundColor:
+                    colors.primary,
+                },
+                pressed && styles.pressed,
+              ]}
+              onPress={() =>
+                router.push("/new-task")
+              }
+            >
+              <Ionicons
+                name="add"
+                size={22}
+                color="#FFFFFF"
+              />
+
+              <Text style={styles.addTaskText}>
+                Add
+              </Text>
+            </Pressable>
           </View>
         </View>
 
+        {/* TASK LIST */}
         <View style={styles.taskListContainer}>
-          <TaskList tasks={mockTasks} />
+          <TaskList
+            tasks={tasks}
+            scrollEnabled={false}
+          />
         </View>
 
         <View style={styles.bottomSpace} />
@@ -365,6 +466,8 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 30,
   },
+
+  /* HEADER */
 
   topHeader: {
     flexDirection: "row",
@@ -450,6 +553,8 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.97 }],
   },
 
+  /* HERO */
+
   hero: {
     minHeight: 350,
     borderRadius: 38,
@@ -491,7 +596,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    backgroundColor: "rgba(255,255,255,0.16)",
+    backgroundColor:
+      "rgba(255,255,255,0.16)",
     paddingVertical: 12,
     paddingHorizontal: 18,
     borderRadius: 14,
@@ -510,6 +616,8 @@ const styles = StyleSheet.create({
     right: 25,
     bottom: -15,
   },
+
+  /* OVERVIEW */
 
   overviewHeader: {
     flexDirection: "row",
@@ -548,6 +656,8 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginLeft: 8,
   },
+
+  /* STATS */
 
   statsContainer: {
     flexDirection: "row",
@@ -622,6 +732,8 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
+  /* TASKS */
+
   tasksHeader: {
     marginBottom: 20,
   },
@@ -640,6 +752,11 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
 
+  tasksTextContainer: {
+    flex: 1,
+    minWidth: 0,
+  },
+
   tasksTitle: {
     fontSize: 36,
     fontWeight: "800",
@@ -648,6 +765,23 @@ const styles = StyleSheet.create({
   tasksSubtitle: {
     fontSize: 16,
     marginTop: 3,
+  },
+
+  addTaskButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    marginLeft: 12,
+  },
+
+  addTaskText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "700",
+    marginLeft: 5,
   },
 
   taskListContainer: {
