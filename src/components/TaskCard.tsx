@@ -1,3 +1,4 @@
+
 import {
   Image,
   Pressable,
@@ -12,18 +13,15 @@ import { Task } from "../types/Task";
 type TaskCardProps = {
   task: Task;
   onPress?: () => void;
+  onLongPress?: () => void;
 };
 
 export default function TaskCard({
   task,
   onPress,
+  onLongPress,
 }: TaskCardProps) {
   const { colors } = useTheme();
-
-  const handlePress = () => {
-    console.log("Task selected:", task.title);
-    onPress?.();
-  };
 
   return (
     <Pressable
@@ -35,7 +33,13 @@ export default function TaskCard({
         },
         pressed && styles.pressed,
       ]}
-      onPress={handlePress}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={500}
+      android_ripple={{ color: colors.muted }}
+      accessibilityRole="button"
+      accessibilityLabel={`${task.title}, ${task.subject}, ${task.priority} priority, due ${task.dueDate}, ${task.completed ? "completed" : "pending"}`}
+      accessibilityHint="Opens the task. Long press to delete."
     >
       <View style={styles.header}>
         <View style={styles.titleContainer}>
@@ -46,10 +50,7 @@ export default function TaskCard({
           />
 
           <Text
-            style={[
-              styles.title,
-              { color: colors.text },
-            ]}
+            style={[styles.title, { color: colors.text }]}
           >
             {task.title}
           </Text>
@@ -67,40 +68,22 @@ export default function TaskCard({
         </Text>
       </View>
 
-      <Text
-        style={[
-          styles.subject,
-          { color: colors.primary },
-        ]}
-      >
+      <Text style={[styles.subject, { color: colors.primary }]}>
         {task.subject}
       </Text>
 
       <Text
-        style={[
-          styles.description,
-          { color: colors.muted },
-        ]}
+        style={[styles.description, { color: colors.muted }]}
       >
         {task.description}
       </Text>
 
       <View style={styles.footer}>
-        <Text
-          style={[
-            styles.date,
-            { color: colors.muted },
-          ]}
-        >
+        <Text style={[styles.date, { color: colors.muted }]}>
           Due: {task.dueDate}
         </Text>
 
-        <Text
-          style={[
-            styles.status,
-            { color: colors.text },
-          ]}
-        >
+        <Text style={[styles.status, { color: colors.text }]}>
           {task.completed ? "Completed" : "Pending"}
         </Text>
       </View>

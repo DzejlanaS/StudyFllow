@@ -1,14 +1,19 @@
+
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
+  Pressable,
+  RefreshControl,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from "react-native";
 
+import { useTasks } from "../context/TaskContext";
 import { useTheme } from "../hooks/useTheme";
 import { Task } from "../types/Task";
 import TaskCard from "./TaskCard";
@@ -18,6 +23,12 @@ type TaskListProps = {
   scrollEnabled?: boolean;
 };
 
+type FilterType = "All" | "High" | "Medium" | "Low";
+type SortType = "Newest" | "Longest";
+
+const filters: FilterType[] = ["All", "High", "Medium", "Low"];
+const sortOptions: SortType[] = ["Newest", "Longest"];
+
 export default function TaskList({
   tasks,
   scrollEnabled = false,
@@ -25,15 +36,19 @@ export default function TaskList({
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
 
-  const [isLoading, setIsLoading] = useState(true);
+  const {
+    deleteTask,
+    refreshTasks,
+    loading,
+    error,
+    refreshing,
+  } = useTasks();
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 700);
+  const [selectedFilter, setSelectedFilter] =
+    useState<FilterType>("All");
 
-    return () => clearTimeout(timer);
-  }, []);
+  const [selectedSort, setSelectedSort] =
+    useState<SortType>("Newest");
 
   const columns =
     width >= 900 ? 3 : width >= 600 ? 2 : 1;
@@ -49,8 +64,50 @@ export default function TaskList({
           gap * (columns - 1)) /
         columns;
 
+  const visibleTasks = useMemo(() => {
+    const filtered = tasks.filter((task) => {
+      return (
+        selectedFilter === "All" ||
+        task.priority === selectedFilter
+      );
+    });
+
+    return [...filtered].sort((a, b) => {
+      if (selectedSort === "Newest") {
+        return b.id - a.id;
+      }
+
+      return (
+        (b.studyDuration ?? 0) -
+        (a.studyDuration ?? 0)
+      );
+    });
+  }, [tasks, selectedFilter, selectedSort]);
+
   const handleTaskPress = (task: Task) => {
     router.push(`/task/${task.id}`);
+  };
+
+  const confirmDelete = (task: Task) => {
+    Alert.alert(
+      "Delete task?",
+      `"${task.title}" will be removed.`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => deleteTask(task.id),
+        },
+      ]
+    );
+  };
+
+  const handleRefresh = () => {
+    refreshTasks();
   };
 
   const renderTask = ({ item }: { item: Task }) => (
@@ -58,70 +115,193 @@ export default function TaskList({
       <TaskCard
         task={item}
         onPress={() => handleTaskPress(item)}
+        onLongPress={() => confirmDelete(item)}
       />
+    </View>
+  );
+
+  const renderFilters = () => (
+    <View>
+      <Text style={[styles.sectionTitle, { color: colors.text }]}>
+        Filter by priority
+      </Text>
+
+      <View style={styles.filterContainer}>
+        {filters.map((filter) => {
+          const selected = selectedFilter === filter;
+
+          return (
+            <Pressable
+              key={filter}
+              onPress={() => setSelectedFilter(filter)}
+              style={[
+                styles.chip,
+                {
+                  backgroundColor: selected
+                    ? colors.primary
+                    : colors.card,
+                  borderColor: colors.primary,
+                },
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+            >
+              <Text
+                style={{
+                  color: selected ? "#FFFFFF" : colors.text,
+                  fontWeight: "600",
+                }}
+              >
+                {filter}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Text style={[styles.sectionTitle, { color: colors.text }]}>
+        Sort tasks
+      </Text>
+
+      <View style={styles.filterContainer}>
+        {sortOptions.map((option) => {
+          const selected = selectedSort === option;
+
+          return (
+            <Pressable
+              key={option}
+              onPress={() => setSelectedSort(option)}
+              style={[
+                styles.chip,
+                {
+                  backgroundColor: selected
+                    ? colors.primary
+                    : colors.card,
+                  borderColor: colors.primary,
+                },
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+            >
+              <Text
+                style={{
+                  color: selected ? "#FFFFFF" : colors.text,
+                  fontWeight: "600",
+                }}
+              >
+                {option}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 
   const renderLoading = () => (
     <View style={styles.stateContainer}>
-      <ActivityIndicator
-        size="large"
-        color={colors.primary}
-      />
+      <ActivityIndicator size="large" color={colors.primary} />
 
-      <Text
-        style={[
-          styles.stateText,
-          { color: colors.muted },
-        ]}
-      >
+      <Text style={[styles.stateText, { color: colors.muted }]}>
         Loading tasks...
       </Text>
     </View>
   );
 
-  const renderEmpty = () => (
+  const renderError = () => (
     <View style={styles.stateContainer}>
-      <Text
-        style={[
-          styles.emptyTitle,
-          { color: colors.text },
-        ]}
-      >
-        No tasks yet
+      <Text style={[styles.emptyTitle, { color: colors.text }]}>
+        Could not load tasks
       </Text>
 
-      <Text
-        style={[
-          styles.stateText,
-          { color: colors.muted },
-        ]}
-      >
-        Your task list is currently empty.
+      <Text style={[styles.stateText, { color: colors.muted }]}>
+        {error}
       </Text>
+
+      <Pressable
+        onPress={refreshTasks}
+        style={[
+          styles.retryButton,
+          { backgroundColor: colors.primary },
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel="Try again to load tasks"
+      >
+        <Text style={styles.retryText}>Try again</Text>
+      </Pressable>
     </View>
   );
 
-  if (isLoading) {
+  const renderEmpty = () => {
+    const hasNoTasks = tasks.length === 0;
+
+    return (
+      <View style={styles.stateContainer}>
+        <Text style={[styles.emptyTitle, { color: colors.text }]}>
+          {hasNoTasks
+            ? "No tasks yet"
+            : `No ${selectedFilter.toLowerCase()} tasks`}
+        </Text>
+
+        <Text style={[styles.stateText, { color: colors.muted }]}>
+          {hasNoTasks
+            ? "Your task list is currently empty."
+            : "Choose another priority filter."}
+        </Text>
+      </View>
+    );
+  };
+
+  if (loading) {
     return renderLoading();
+  }
+
+  if (error && tasks.length === 0) {
+    return renderError();
   }
 
   return (
     <FlatList
-      data={tasks}
+      data={visibleTasks}
       renderItem={renderTask}
       keyExtractor={(item) => item.id.toString()}
       numColumns={columns}
+      key={columns}
       columnWrapperStyle={
         columns > 1 ? styles.columnWrapper : undefined
+      }
+      ListHeaderComponent={
+        <>
+          {renderFilters()}
+          {error ? (
+            <View style={styles.errorBanner}>
+              <Text style={[styles.stateText, { color: colors.danger }]}>
+                {error}
+              </Text>
+              <Pressable onPress={refreshTasks}>
+                <Text style={{ color: colors.primary, fontWeight: "600" }}>
+                  Try again
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
+        </>
       }
       ListEmptyComponent={renderEmpty}
       scrollEnabled={scrollEnabled}
       showsVerticalScrollIndicator={false}
+      refreshControl={
+        scrollEnabled ? (
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        ) : undefined
+      }
       contentContainerStyle={
-        scrollEnabled
-          ? styles.scrollContent
-          : undefined
+        scrollEnabled ? styles.scrollContent : undefined
       }
     />
   );
@@ -131,25 +311,55 @@ const styles = StyleSheet.create({
   columnWrapper: {
     gap: 16,
   },
-
   scrollContent: {
     paddingBottom: 30,
   },
-
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: "600",
+    marginBottom: 10,
+  },
+  filterContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 18,
+  },
+  chip: {
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
   stateContainer: {
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 50,
+    paddingHorizontal: 20,
   },
-
   emptyTitle: {
     fontSize: 20,
     fontWeight: "bold",
+    textAlign: "center",
   },
-
   stateText: {
     fontSize: 14,
     marginTop: 12,
     textAlign: "center",
+  },
+  retryButton: {
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 10,
+    marginTop: 20,
+  },
+  retryText: {
+    color: "#FFFFFF",
+    fontWeight: "600",
+  },
+  errorBanner: {
+    padding: 12,
+    marginBottom: 16,
+    gap: 8,
   },
 });

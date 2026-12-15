@@ -6,10 +6,12 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
 import {
+  deleteSavedTask,
   fetchTasks,
   saveTask,
   updateSavedTask,
@@ -29,8 +31,12 @@ type NewTaskData = {
 
 type TaskContextType = {
   tasks: Task[];
+  loading: boolean;
+  error: string | null;
+  refreshing: boolean;
   addTask: (task: NewTaskData) => Promise<void>;
   updateTask: (id: number, task: NewTaskData) => void;
+  deleteTask: (id: number) => void;
   refreshTasks: () => Promise<void>;
 };
 
@@ -44,10 +50,34 @@ type TaskProviderProps = {
 
 export function TaskProvider({ children }: TaskProviderProps) {
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const hasLoaded = useRef(false);
 
   const refreshTasks = useCallback(async () => {
-    const savedTasks = await fetchTasks();
-    setTasks(savedTasks);
+    const firstLoad = !hasLoaded.current;
+
+    if (firstLoad) {
+      setLoading(true);
+    } else {
+      setRefreshing(true);
+    }
+
+    setError(null);
+
+    try {
+      const savedTasks = await fetchTasks();
+
+      setTasks(savedTasks);
+      hasLoaded.current = true;
+    } catch {
+      setError("Could not load tasks. Please try again.");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -71,8 +101,8 @@ export function TaskProvider({ children }: TaskProviderProps) {
 
   const updateTask = useCallback(
     (id: number, updatedData: NewTaskData) => {
-      setTasks((currentTasks) => {
-        const updatedTasks = currentTasks.map((task) => {
+      setTasks((currentTasks) =>
+        currentTasks.map((task) => {
           if (task.id !== id) {
             return task;
           }
@@ -91,22 +121,41 @@ export function TaskProvider({ children }: TaskProviderProps) {
           updateSavedTask(updatedTask);
 
           return updatedTask;
-        });
-
-        return updatedTasks;
-      });
+        })
+      );
     },
     []
   );
 
+  const deleteTask = useCallback((id: number) => {
+    deleteSavedTask(id);
+
+    setTasks((currentTasks) =>
+      currentTasks.filter((task) => task.id !== id)
+    );
+  }, []);
+
   const value = useMemo(
     () => ({
       tasks,
+      loading,
+      error,
+      refreshing,
       addTask,
       updateTask,
+      deleteTask,
       refreshTasks,
     }),
-    [tasks, addTask, updateTask, refreshTasks]
+    [
+      tasks,
+      loading,
+      error,
+      refreshing,
+      addTask,
+      updateTask,
+      deleteTask,
+      refreshTasks,
+    ]
   );
 
   return (
@@ -125,3 +174,4 @@ export function useTasks() {
 
   return context;
 }
+
