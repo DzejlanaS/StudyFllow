@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -53,7 +54,6 @@ export default function EditTaskScreen() {
   const descriptionRef = useRef<TextInputRef>(null);
   const subjectRef = useRef<TextInputRef>(null);
   const dueDateRef = useRef<TextInputRef>(null);
-
   const savingLock = useRef(false);
 
   const [values, setValues] = useState<FormValues>(() => ({
@@ -70,11 +70,9 @@ export default function EditTaskScreen() {
   const [notesEnabled, setNotesEnabled] = useState(
     Boolean(task?.notes)
   );
-
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Existing due date is allowed to remain unchanged.
   const originalDueDate =
     task?.dueDate === "Not set" ? "" : task?.dueDate ?? "";
 
@@ -117,6 +115,12 @@ export default function EditTaskScreen() {
     const validationErrors = validateTask(validationValues);
 
     if (Object.keys(validationErrors).length > 0) {
+      Alert.alert(
+        "Please check the form",
+        Object.values(validationErrors)
+          .filter(Boolean)
+          .join("\n")
+      );
       return;
     }
 
@@ -130,7 +134,7 @@ export default function EditTaskScreen() {
         description:
           values.description.trim() || "No description added.",
         subject: values.subject.trim(),
-        dueDate: values.dueDate.trim(),
+        dueDate: values.dueDate.trim() || "Not set",
         priority: values.priority || task.priority,
         notes: notesEnabled ? values.notes.trim() : "",
         studyDuration: values.studyDuration.trim()
@@ -143,6 +147,11 @@ export default function EditTaskScreen() {
       console.error("Could not update task:", error);
       savingLock.current = false;
       setIsSaving(false);
+
+      Alert.alert(
+        "Error",
+        "Could not update the task. Please try again."
+      );
     }
   };
 
@@ -222,28 +231,11 @@ export default function EditTaskScreen() {
             Edit Task
           </Text>
 
-          <Pressable
-            onPress={handleSave}
-            disabled={isSaving}
-            hitSlop={12}
-            style={styles.headerButton}
-          >
-            {isSaving ? (
-              <ActivityIndicator color={colors.primary} />
-            ) : (
-              <Text
-                style={[
-                  styles.headerButtonText,
-                  { color: colors.primary },
-                ]}
-              >
-                Save
-              </Text>
-            )}
-          </Pressable>
+          <View style={styles.headerButton} />
         </View>
 
         <ScrollView
+          style={styles.scroll}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
@@ -424,6 +416,38 @@ export default function EditTaskScreen() {
             />
           )}
         </ScrollView>
+
+        <View
+          style={[
+            styles.footer,
+            {
+              backgroundColor: colors.background,
+              borderTopColor: colors.muted,
+            },
+          ]}
+        >
+          <Pressable
+            onPress={handleSave}
+            disabled={isSaving}
+            style={({ pressed }) => [
+              styles.saveButton,
+              {
+                backgroundColor: colors.primary,
+                opacity: isSaving ? 0.6 : pressed ? 0.75 : 1,
+              },
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Save task changes"
+          >
+            {isSaving ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.saveButtonText}>
+                Save Changes
+              </Text>
+            )}
+          </Pressable>
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -433,7 +457,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-
+  scroll: {
+    flex: 1,
+  },
   header: {
     height: 60,
     flexDirection: "row",
@@ -442,7 +468,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderBottomWidth: 1,
   },
-
   headerButton: {
     minWidth: 70,
     minHeight: 44,
@@ -450,55 +475,45 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 8,
   },
-
   headerButtonText: {
     fontSize: 16,
     fontWeight: "700",
   },
-
   headerTitle: {
     fontSize: 17,
     fontWeight: "700",
   },
-
   content: {
     flexGrow: 1,
     padding: 24,
-    paddingBottom: 50,
+    paddingBottom: 30,
   },
-
   title: {
     fontSize: 28,
     fontWeight: "bold",
     marginBottom: 8,
   },
-
   subtitle: {
     fontSize: 15,
     marginBottom: 25,
   },
-
   descriptionInput: {
     minHeight: 110,
     textAlignVertical: "top",
   },
-
   section: {
     marginTop: 12,
     marginBottom: 20,
   },
-
   sectionLabel: {
     fontSize: 14,
     fontWeight: "600",
     marginBottom: 10,
   },
-
   priorityContainer: {
     flexDirection: "row",
     gap: 10,
   },
-
   priorityChip: {
     flex: 1,
     minHeight: 44,
@@ -507,12 +522,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-
   priorityText: {
     fontSize: 14,
     fontWeight: "600",
   },
-
   notesToggle: {
     minHeight: 70,
     borderRadius: 14,
@@ -523,35 +536,48 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 16,
   },
-
   notesTextContainer: {
     flex: 1,
   },
-
   notesTitle: {
     fontSize: 15,
     fontWeight: "600",
   },
-
   notesSubtitle: {
     fontSize: 13,
     marginTop: 4,
   },
-
+  footer: {
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  saveButton: {
+    width: "100%",
+    minHeight: 54,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  saveButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "700",
+  },
   notFound: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
   },
-
   notFoundText: {
     fontSize: 18,
     fontWeight: "600",
     marginBottom: 15,
   },
-
   backText: {
     fontSize: 16,
     fontWeight: "700",
   },
 });
+

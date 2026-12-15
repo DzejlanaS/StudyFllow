@@ -1,3 +1,4 @@
+
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import {
@@ -15,11 +16,8 @@ type TaskDetailsProps = {
   task: Task;
 };
 
-export default function TaskDetails({
-  task,
-}: TaskDetailsProps) {
+export default function TaskDetails({ task }: TaskDetailsProps) {
   const { width } = useWindowDimensions();
-
   const isSmallScreen = width < 700;
 
   const priorityBackground =
@@ -44,6 +42,14 @@ export default function TaskDetails({
     ? "#16A34A"
     : "#B45309";
 
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
+  };
+
   return (
     <ScrollView
       style={styles.screen}
@@ -53,7 +59,10 @@ export default function TaskDetails({
       {/* Top navigation */}
       <View style={styles.topBar}>
         <Pressable
-          onPress={() => router.back()}
+          onPress={handleBack}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          hitSlop={12}
           style={({ pressed }) => [
             styles.backButton,
             pressed && styles.pressed,
@@ -67,10 +76,7 @@ export default function TaskDetails({
         </Pressable>
 
         <View style={styles.topTitleContainer}>
-          <Text style={styles.topTitle}>
-            Task Details
-          </Text>
-
+          <Text style={styles.topTitle}>Task Details</Text>
           <Text style={styles.topSubtitle}>
             View your task information
           </Text>
@@ -93,9 +99,7 @@ export default function TaskDetails({
         </View>
 
         <View style={styles.heroText}>
-          <Text style={styles.eyebrow}>
-            TASK DETAILS
-          </Text>
+          <Text style={styles.eyebrow}>TASK DETAILS</Text>
 
           <Text
             style={[
@@ -128,7 +132,6 @@ export default function TaskDetails({
 
           <View style={styles.flexContent}>
             <Text style={styles.label}>SUBJECT</Text>
-
             <Text style={styles.subjectValue}>
               {task.subject}
             </Text>
@@ -146,9 +149,7 @@ export default function TaskDetails({
               />
             </View>
 
-            <Text style={styles.label}>
-              DESCRIPTION
-            </Text>
+            <Text style={styles.label}>DESCRIPTION</Text>
           </View>
 
           <Text style={styles.description}>
@@ -174,10 +175,7 @@ export default function TaskDetails({
             </View>
 
             <View style={styles.infoContent}>
-              <Text style={styles.label}>
-                DUE DATE
-              </Text>
-
+              <Text style={styles.label}>DUE DATE</Text>
               <Text style={styles.infoValue}>
                 {task.dueDate}
               </Text>
@@ -195,16 +193,13 @@ export default function TaskDetails({
             </View>
 
             <View style={styles.infoContent}>
-              <Text style={styles.label}>
-                PRIORITY
-              </Text>
+              <Text style={styles.label}>PRIORITY</Text>
 
               <View
                 style={[
                   styles.badge,
                   {
-                    backgroundColor:
-                      priorityBackground,
+                    backgroundColor: priorityBackground,
                   },
                 ]}
               >
@@ -235,16 +230,13 @@ export default function TaskDetails({
             </View>
 
             <View style={styles.infoContent}>
-              <Text style={styles.label}>
-                STATUS
-              </Text>
+              <Text style={styles.label}>STATUS</Text>
 
               <View
                 style={[
                   styles.badge,
                   {
-                    backgroundColor:
-                      statusBackground,
+                    backgroundColor: statusBackground,
                   },
                 ]}
               >
@@ -263,9 +255,7 @@ export default function TaskDetails({
                     { color: statusColor },
                   ]}
                 >
-                  {task.completed
-                    ? "Completed"
-                    : "Pending"}
+                  {task.completed ? "Completed" : "Pending"}
                 </Text>
               </View>
             </View>
@@ -273,7 +263,7 @@ export default function TaskDetails({
         </View>
 
         {/* Notes */}
-        {task.notes && (
+        {task.notes ? (
           <View style={styles.notesCard}>
             <View style={styles.notesHeader}>
               <View style={styles.smallIconContainer}>
@@ -284,16 +274,12 @@ export default function TaskDetails({
                 />
               </View>
 
-              <Text style={styles.label}>
-                NOTES
-              </Text>
+              <Text style={styles.label}>NOTES</Text>
             </View>
 
-            <Text style={styles.notes}>
-              {task.notes}
-            </Text>
+            <Text style={styles.notes}>{task.notes}</Text>
           </View>
-        )}
+        ) : null}
       </View>
 
       {/* Bottom hint */}
@@ -339,7 +325,6 @@ const styles = StyleSheet.create({
     borderColor: "#E1E5F2",
     alignItems: "center",
     justifyContent: "center",
-
     shadowColor: "#4F46E5",
     shadowOffset: {
       width: 0,
@@ -391,7 +376,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 24,
-
     shadowColor: "#5B5BF7",
     shadowOffset: {
       width: 0,
@@ -438,7 +422,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#DCE1F3",
     padding: 28,
-
     shadowColor: "#5662A5",
     shadowOffset: {
       width: 0,
