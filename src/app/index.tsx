@@ -1,5 +1,7 @@
+
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback } from "react";
 import {
   Pressable,
   ScrollView,
@@ -16,8 +18,14 @@ import { useTheme } from "../hooks/useTheme";
 
 export default function Index() {
   const { colors } = useTheme();
-  const { tasks } = useTasks();
+  const { tasks, refreshTasks } = useTasks();
   const { width } = useWindowDimensions();
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshTasks();
+    }, [refreshTasks])
+  );
 
   const completedTasks = tasks.filter(
     (task) => task.completed
@@ -60,8 +68,7 @@ export default function Index() {
               style={[
                 styles.logoBox,
                 {
-                  backgroundColor:
-                    colors.primary,
+                  backgroundColor: colors.primary,
                 },
               ]}
             >
@@ -72,9 +79,7 @@ export default function Index() {
               />
             </View>
 
-            <View
-              style={styles.brandTextContainer}
-            >
+            <View style={styles.brandTextContainer}>
               <Text
                 style={[
                   styles.logoText,
@@ -106,8 +111,7 @@ export default function Index() {
               style={({ pressed }) => [
                 styles.iconButton,
                 {
-                  backgroundColor:
-                    colors.card,
+                  backgroundColor: colors.card,
                   borderColor: colors.muted,
                 },
                 pressed && styles.pressed,
@@ -122,17 +126,14 @@ export default function Index() {
                 color={colors.text}
               />
 
-              <View
-                style={styles.notificationDot}
-              />
+              <View style={styles.notificationDot} />
             </Pressable>
 
             <Pressable
               style={({ pressed }) => [
                 styles.profileButton,
                 {
-                  backgroundColor:
-                    colors.primary,
+                  backgroundColor: colors.primary,
                 },
                 pressed && styles.pressed,
               ]}
@@ -140,9 +141,7 @@ export default function Index() {
                 router.push("/profile")
               }
             >
-              <Text
-                style={styles.profileLetter}
-              >
+              <Text style={styles.profileLetter}>
                 D
               </Text>
             </Pressable>
@@ -154,8 +153,7 @@ export default function Index() {
           style={[
             styles.hero,
             {
-              backgroundColor:
-                colors.primary,
+              backgroundColor: colors.primary,
             },
           ]}
         >
@@ -168,27 +166,21 @@ export default function Index() {
               Welcome back! 👋
             </Text>
 
-            <Text
-              style={styles.heroDescription}
-            >
+            <Text style={styles.heroDescription}>
               Stay organized, keep track of
               your tasks, and make progress
               toward your academic goals.
             </Text>
 
             {highPriorityTasks > 0 && (
-              <View
-                style={styles.priorityBadge}
-              >
+              <View style={styles.priorityBadge}>
                 <Ionicons
                   name="flash-outline"
                   size={20}
                   color="#FFFFFF"
                 />
 
-                <Text
-                  style={styles.priorityText}
-                >
+                <Text style={styles.priorityText}>
                   {highPriorityTasks} high priority{" "}
                   {highPriorityTasks === 1
                     ? "task"
@@ -209,9 +201,7 @@ export default function Index() {
 
         {/* OVERVIEW */}
         <View style={styles.overviewHeader}>
-          <View
-            style={styles.overviewTextContainer}
-          >
+          <View style={styles.overviewTextContainer}>
             <Text
               style={[
                 styles.sectionTitle,
@@ -336,9 +326,7 @@ export default function Index() {
             ]}
           >
             <View style={styles.statTopRow}>
-              <View
-                style={styles.completedIcon}
-              >
+              <View style={styles.completedIcon}>
                 <Ionicons
                   name="checkmark-circle-outline"
                   size={25}
@@ -370,8 +358,7 @@ export default function Index() {
               style={[
                 styles.tasksIcon,
                 {
-                  backgroundColor:
-                    "#E8EEF6",
+                  backgroundColor: "#E8EEF6",
                 },
               ]}
               onPress={() =>
@@ -386,9 +373,7 @@ export default function Index() {
               />
             </Pressable>
 
-            <View
-              style={styles.tasksTextContainer}
-            >
+            <View style={styles.tasksTextContainer}>
               <Text
                 style={[
                   styles.tasksTitle,
@@ -417,8 +402,7 @@ export default function Index() {
               style={({ pressed }) => [
                 styles.addTaskButton,
                 {
-                  backgroundColor:
-                    colors.primary,
+                  backgroundColor: colors.primary,
                 },
                 pressed && styles.pressed,
               ]}
@@ -596,8 +580,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    backgroundColor:
-      "rgba(255,255,255,0.16)",
+    backgroundColor: "rgba(255,255,255,0.16)",
     paddingVertical: 12,
     paddingHorizontal: 18,
     borderRadius: 14,

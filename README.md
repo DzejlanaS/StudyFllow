@@ -1,3 +1,4 @@
+
 # StudyFlow – Student Planner App
 
 ## Project Overview
@@ -16,6 +17,11 @@ The application provides a simple way to manage academic tasks, organize them by
 - Track completed and pending tasks.
 - Display task statistics.
 - Support optional notes for individual tasks.
+- Create new academic tasks.
+- Edit existing tasks.
+- Validate task information before saving.
+- Support light and dark themes.
+- Navigate between application screens using Expo Router.
 
 ## Technologies Used
 
@@ -23,6 +29,8 @@ The application provides a simple way to manage academic tasks, organize them by
 - Expo SDK 58
 - TypeScript
 - JavaScript
+- Expo Router
+- React Context API
 - Git and GitHub
 
 ## Project Structure
@@ -31,15 +39,25 @@ The application provides a simple way to manage academic tasks, organize them by
 studyflow/
 ├── src/
 │   ├── app/
-│   │   ├── _layout.tsx
-│   │   └── index.tsx
+│   │   ├── (tabs)/
+│   │   ├── edit-task/
+│   │   │   └── [id].tsx
+│   │   ├── task/
+│   │   │   └── [id].tsx
+│   │   ├── new-task.tsx
+│   │   ├── today.tsx
+│   │   └── _layout.tsx
 │   ├── components/
 │   │   ├── TaskCard.tsx
 │   │   └── TaskDetails.tsx
+│   ├── constants/
+│   │   └── theme.ts
+│   ├── context/
+│   │   └── TaskContext.tsx
 │   ├── data/
 │   │   └── tasks.ts
-│   ├── screens/
-│   │   └── TaskDetailsScreen.tsx
+│   ├── hooks/
+│   │   └── useTheme.ts
 │   └── types/
 │       └── Task.ts
 ├── assets/
@@ -82,19 +100,47 @@ To run the web version, press `w` in the Expo terminal.
 
 The application currently uses five sample academic tasks with different subjects, deadlines, priorities, and completion statuses.
 
+## Week 9 – Create and Edit Forms
+
+This week focuses on creating and editing academic tasks using forms with input validation and keyboard handling.
+
+### Form Fields
+
+| Field | Input Type | Keyboard | Validation Rule |
+|---|---|---|---|
+| Title | Text | Default | Required, cannot be empty |
+| Description | Text | Default | Optional |
+| Subject | Text | Default | Required, cannot be empty |
+| Due Date | Date (text) | Numbers and punctuation | Must be a valid YYYY-MM-DD date |
+| Priority | Choice | Not applicable | Low, Medium or High |
+| Study Duration | Number | Numeric | Must be a positive number |
+
+### Implemented Features
+
+- Create new academic tasks.
+- Edit existing academic tasks.
+- Validate required fields.
+- Validate date format and actual calendar dates.
+- Display clear validation error messages.
+- Prevent saving tasks with invalid information.
+- Handle the keyboard on iOS using KeyboardAvoidingView.
+- Update task information through shared task state.
+
 ## Planned Features
 
-- [x] Initial application setup with Expo and TypeScript.
-- [x] Reusable TaskCard component.
-- [x] Task details component.
-- [x] Display academic tasks using mock data.
-- [x] Display task priorities and completion statuses.
-- [ ] Task navigation and details screen integration.
-- [ ] Add, edit, and delete tasks.
-- [ ] Search and filter tasks.
+- [ ] Reusable FormField component.
+- [ ] Keyboard Next navigation between form fields.
+- [ ] Priority selection using choice chips.
+- [ ] Optional notes controlled by a switch.
+- [ ] Study duration input and validation.
+- [ ] Shared form component for creating and editing tasks.
 - [ ] Local data persistence.
-- [ ] User authentication and backend integration.
+- [ ] Supabase authentication and backend integration.
+- [ ] Android APK build using EAS.
 
 ## Development
 
-This project is being developed as
+This project is being developed as part of the Cross-Platform Development course at International Burch University.
+
+The application is developed incrementally through weekly milestones, with regular testing and GitHub commits.
+

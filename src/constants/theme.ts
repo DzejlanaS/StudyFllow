@@ -1,3 +1,4 @@
+
 export const Colors = {
   light: {
     text: "#1A2433",
@@ -5,6 +6,7 @@ export const Colors = {
     card: "#F5F8FB",
     primary: "#003A6D",
     muted: "#5B6475",
+    danger: "#DC2626",
   },
 
   dark: {
@@ -13,6 +15,7 @@ export const Colors = {
     card: "#182132",
     primary: "#8DB8E8",
     muted: "#9AA6B5",
+    danger: "#DC2626",
   },
 } as const;
 

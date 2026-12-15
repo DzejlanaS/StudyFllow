@@ -1,3 +1,4 @@
+
 export type Task = {
   id: number;
   title: string;
@@ -7,4 +8,5 @@ export type Task = {
   priority: "Low" | "Medium" | "High";
   completed: boolean;
   notes?: string;
+  studyDuration?: number;
 };
