@@ -1,3 +1,4 @@
+
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
 import {
@@ -9,8 +10,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useTasks } from "../context/TaskContext";
 import { useTheme } from "../hooks/useTheme";
+import { useTaskStore } from "../store/taskStore";
 
 const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -64,21 +65,13 @@ function getCalendarDays(year: number, month: number) {
 
 export default function TodayScreen() {
   const { colors } = useTheme();
-  const { tasks } = useTasks();
+  const tasks = useTaskStore((state) => state.tasks);
 
   const today = new Date();
 
-  const [currentMonth, setCurrentMonth] = useState(
-    today.getMonth()
-  );
-
-  const [currentYear, setCurrentYear] = useState(
-    today.getFullYear()
-  );
-
-  const [selectedDate, setSelectedDate] = useState(
-    formatDate(today)
-  );
+  const [currentMonth, setCurrentMonth] = useState(today.getMonth());
+  const [currentYear, setCurrentYear] = useState(today.getFullYear());
+  const [selectedDate, setSelectedDate] = useState(formatDate(today));
 
   const calendarDays = useMemo(
     () => getCalendarDays(currentYear, currentMonth),
@@ -110,12 +103,7 @@ export default function TodayScreen() {
   );
 
   const getTasksForDate = (day: number) => {
-    const date = new Date(
-      currentYear,
-      currentMonth,
-      day
-    );
-
+    const date = new Date(currentYear, currentMonth, day);
     const dateString = formatDate(date);
 
     return tasks.filter(
@@ -137,9 +125,7 @@ export default function TodayScreen() {
     <SafeAreaView
       style={[
         styles.container,
-        {
-          backgroundColor: colors.background,
-        },
+        { backgroundColor: colors.background },
       ]}
     >
       <ScrollView
@@ -171,9 +157,7 @@ export default function TodayScreen() {
           <View
             style={[
               styles.calendarIcon,
-              {
-                backgroundColor: colors.primary,
-              },
+              { backgroundColor: colors.primary },
             ]}
           >
             <Ionicons
@@ -239,10 +223,7 @@ export default function TodayScreen() {
           {/* WEEK DAYS */}
           <View style={styles.weekRow}>
             {WEEK_DAYS.map((day) => (
-              <View
-                key={day}
-                style={styles.weekDay}
-              >
+              <View key={day} style={styles.weekDay}>
                 <Text
                   style={[
                     styles.weekDayText,
@@ -274,33 +255,25 @@ export default function TodayScreen() {
               );
 
               const dateString = formatDate(date);
-              const dayTasks =
-                getTasksForDate(day);
-
-              const selected =
-                dateString === selectedDate;
-
+              const dayTasks = getTasksForDate(day);
+              const selected = dateString === selectedDate;
               const todayDay = isToday(day);
 
               return (
                 <Pressable
                   key={dateString}
-                  onPress={() =>
-                    setSelectedDate(dateString)
-                  }
+                  onPress={() => setSelectedDate(dateString)}
                   style={styles.dayCell}
                 >
                   <View
                     style={[
                       styles.dayCircle,
                       selected && {
-                        backgroundColor:
-                          colors.primary,
+                        backgroundColor: colors.primary,
                       },
                       todayDay &&
                         !selected && {
-                          borderColor:
-                            colors.primary,
+                          borderColor: colors.primary,
                           borderWidth: 2,
                         },
                     ]}
@@ -324,10 +297,9 @@ export default function TodayScreen() {
                       style={[
                         styles.taskDot,
                         {
-                          backgroundColor:
-                            selected
-                              ? "#FFFFFF"
-                              : colors.primary,
+                          backgroundColor: selected
+                            ? "#FFFFFF"
+                            : colors.primary,
                         },
                       ]}
                     />
@@ -385,10 +357,7 @@ export default function TodayScreen() {
               <View
                 style={[
                   styles.taskIcon,
-                  {
-                    backgroundColor:
-                      colors.primary,
-                  },
+                  { backgroundColor: colors.primary },
                 ]}
               >
                 <Ionicons
@@ -429,9 +398,7 @@ export default function TodayScreen() {
                     styles.lowPriority,
                 ]}
               >
-                <Text
-                  style={styles.priorityText}
-                >
+                <Text style={styles.priorityText}>
                   {task.priority}
                 </Text>
               </View>
@@ -468,8 +435,7 @@ export default function TodayScreen() {
                 { color: colors.muted },
               ]}
             >
-              You have no tasks planned for this
-              day.
+              You have no tasks planned for this day.
             </Text>
           </View>
         )}

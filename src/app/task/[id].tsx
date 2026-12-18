@@ -1,15 +1,17 @@
 
 import { router, useLocalSearchParams } from "expo-router";
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  View,
 } from "react-native";
 
 import TaskDetails from "../../components/TaskDetails";
-import { useTasks } from "../../context/TaskContext";
 import { useTheme } from "../../hooks/useTheme";
+import { useTask, useTaskStore } from "../../store/taskStore";
 
 export default function TaskDetailScreen() {
   const { id } = useLocalSearchParams<{
@@ -17,13 +19,48 @@ export default function TaskDetailScreen() {
   }>();
 
   const { colors } = useTheme();
-  const { tasks } = useTasks();
 
-  const task = tasks.find(
-    (item) => item.id.toString() === id
-  );
+  const taskId = Number(id);
+  const task = useTask(taskId);
+  const status = useTaskStore((state) => state.status);
+  const error = useTaskStore((state) => state.error);
 
-  if (!task) {
+  if (status === "idle" || status === "loading") {
+    return (
+      <View
+        style={[
+          styles.stateContainer,
+          { backgroundColor: colors.background },
+        ]}
+      >
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={[styles.stateText, { color: colors.muted }]}>
+          Loading task...
+        </Text>
+      </View>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <View
+        style={[
+          styles.stateContainer,
+          { backgroundColor: colors.background },
+        ]}
+      >
+        <Text style={[styles.notFoundText, { color: colors.text }]}>
+          Could not load task
+        </Text>
+
+        <Text style={[styles.stateText, { color: colors.muted }]}>
+          {error}
+        </Text>
+      </View>
+    );
+  }
+
+  if (!task || !Number.isFinite(taskId)) {
     return (
       <ScrollView
         contentContainerStyle={[
@@ -89,6 +126,19 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
   },
 
+  stateContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+  },
+
+  stateText: {
+    fontSize: 14,
+    marginTop: 12,
+    textAlign: "center",
+  },
+
   editButton: {
     marginHorizontal: 24,
     marginTop: 20,
@@ -112,6 +162,7 @@ const styles = StyleSheet.create({
   notFoundText: {
     fontSize: 18,
     fontWeight: "600",
+    textAlign: "center",
   },
 });
 

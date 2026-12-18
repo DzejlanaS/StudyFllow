@@ -121,3 +121,33 @@ This laboratory focuses on creating and editing academic tasks using controlled 
 StudyFlow is developed as an individual semester project for the Cross-Platform Development course at International Burch University.
 
 The project is developed incrementally through laboratory milestones, with regular implementation, testing and GitHub commits.
+
+## Lab 10 – Global State Management
+
+### Task 1 – State Mapping
+
+The following table identifies the state used in StudyFlow, the screens that need it, and whether it should be local or global.
+
+| State | Description | Screens that use it | Scope |
+|---|---|---|---|
+| Tasks | Main array of academic tasks | Home, Tasks, Today, Task Details, Edit Task | Global |
+| Loading status | Indicates whether tasks are loading, ready or failed | Home, Tasks, Today, Task Details, Edit Task | Global |
+| Error status | Stores task loading errors | Home, Tasks | Global |
+| Theme | Current light or dark theme | All screens and shared components | Global |
+| Task filter | Selected priority filter (All, High, Medium, Low) | Tasks | Local |
+| Task sorting | Selected sorting option (Newest, Longest) | Tasks | Local |
+| Current month | Month displayed in the calendar | Today | Local |
+| Current year | Year displayed in the calendar | Today | Local |
+| Selected date | Date selected by the user | Today | Local |
+| Form values | Title, description, subject, due date, priority, notes and study duration | New Task, Edit Task | Local |
+| Notes enabled | Controls whether optional notes are enabled | New Task, Edit Task | Local |
+| Form submitted | Determines when validation errors should appear | New Task, Edit Task | Local |
+| Saving status | Indicates whether a form is being saved | New Task, Edit Task | Local |
+| Refreshing status | Indicates whether the task list is being refreshed | Tasks | Local |
+
+**State management decision:**
+
+Shared application data, especially the tasks array and its loading status, will be managed through a centralized Zustand store. Theme preferences remain in ThemeContext. UI-specific state, including filters, sorting, calendar selections and form values, stays local to the relevant screen or component.
+### Zustand Selectors
+
+A selector that returns a new object can cause unnecessary re-renders because it creates a new reference; useShallow prevents this by comparing the selected values shallowly.

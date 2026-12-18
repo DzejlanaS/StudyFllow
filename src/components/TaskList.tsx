@@ -13,15 +13,11 @@ import {
   useWindowDimensions,
 } from "react-native";
 
-import { useTasks } from "../context/TaskContext";
+import { useShallow } from "zustand/react/shallow";
 import { useTheme } from "../hooks/useTheme";
+import { useTaskStore } from "../store/taskStore";
 import { Task } from "../types/Task";
 import TaskCard from "./TaskCard";
-
-type TaskListProps = {
-  tasks: Task[];
-  scrollEnabled?: boolean;
-};
 
 type FilterType = "All" | "High" | "Medium" | "Low";
 type SortType = "Newest" | "Longest";
@@ -29,24 +25,32 @@ type SortType = "Newest" | "Longest";
 const filters: FilterType[] = ["All", "High", "Medium", "Low"];
 const sortOptions: SortType[] = ["Newest", "Longest"];
 
+type TaskListProps = {
+  scrollEnabled?: boolean;
+};
+
 export default function TaskList({
-  tasks,
   scrollEnabled = false,
 }: TaskListProps) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
 
-  const {
-    deleteTask,
-    refreshTasks,
-    loading,
-    error,
-    refreshing,
-  } = useTasks();
+  // Zustand selectors with useShallow (Lab 10 - Task 7)
+  const { tasks, status } = useTaskStore(
+    useShallow((state) => ({
+      tasks: state.tasks,
+      status: state.status,
+    }))
+  );
 
+  const error = useTaskStore((state) => state.error);
+  const deleteTask = useTaskStore((state) => state.deleteTask);
+  const refresh = useTaskStore((state) => state.refresh);
+  const load = useTaskStore((state) => state.load);
+
+  const [refreshing, setRefreshing] = useState(false);
   const [selectedFilter, setSelectedFilter] =
     useState<FilterType>("All");
-
   const [selectedSort, setSelectedSort] =
     useState<SortType>("Newest");
 
@@ -106,8 +110,10 @@ export default function TaskList({
     );
   };
 
-  const handleRefresh = () => {
-    refreshTasks();
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await refresh();
+    setRefreshing(false);
   };
 
   const renderTask = ({ item }: { item: Task }) => (
@@ -201,7 +207,6 @@ export default function TaskList({
   const renderLoading = () => (
     <View style={styles.stateContainer}>
       <ActivityIndicator size="large" color={colors.primary} />
-
       <Text style={[styles.stateText, { color: colors.muted }]}>
         Loading tasks...
       </Text>
@@ -219,7 +224,7 @@ export default function TaskList({
       </Text>
 
       <Pressable
-        onPress={refreshTasks}
+        onPress={load}
         style={[
           styles.retryButton,
           { backgroundColor: colors.primary },
@@ -252,11 +257,11 @@ export default function TaskList({
     );
   };
 
-  if (loading) {
+  if (status === "idle" || status === "loading") {
     return renderLoading();
   }
 
-  if (error && tasks.length === 0) {
+  if (status === "error" && tasks.length === 0) {
     return renderError();
   }
 
@@ -278,7 +283,7 @@ export default function TaskList({
               <Text style={[styles.stateText, { color: colors.danger }]}>
                 {error}
               </Text>
-              <Pressable onPress={refreshTasks}>
+              <Pressable onPress={load}>
                 <Text style={{ color: colors.primary, fontWeight: "600" }}>
                   Try again
                 </Text>

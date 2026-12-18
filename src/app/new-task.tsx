@@ -1,17 +1,25 @@
 
 import { useHeaderHeight } from "@react-navigation/elements";
 import { router } from "expo-router";
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import TaskForm from "../components/TaskForm";
-import { useTasks } from "../context/TaskContext";
 import { useTheme } from "../hooks/useTheme";
+import { useTaskStore } from "../store/taskStore";
 import type { TaskFormValues } from "../utils/validateTask";
 
 export default function NewTaskScreen() {
   const { colors } = useTheme();
-  const { addTask } = useTasks();
+  const addTask = useTaskStore((state) => state.addTask);
   const headerHeight = useHeaderHeight();
 
   const close = () => {
@@ -32,7 +40,7 @@ export default function NewTaskScreen() {
       description: values.description,
       subject: values.subject,
       dueDate: values.dueDate,
-      priority: values.priority || undefined,
+      priority: values.priority || "Medium",
       notes: values.notes || undefined,
       studyDuration: values.studyDuration.trim()
         ? Number(values.studyDuration.replace(",", "."))

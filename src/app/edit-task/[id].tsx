@@ -1,22 +1,35 @@
 
 import { useHeaderHeight } from "@react-navigation/elements";
 import { router, useLocalSearchParams } from "expo-router";
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import TaskForm from "../../components/TaskForm";
-import { useTasks } from "../../context/TaskContext";
 import { useTheme } from "../../hooks/useTheme";
+import { useTask, useTaskStore } from "../../store/taskStore";
 import type { TaskFormValues } from "../../utils/validateTask";
 
 export default function EditTaskScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const { colors } = useTheme();
-  const { tasks, updateTask } = useTasks();
-  const headerHeight = useHeaderHeight();
 
-  const task = tasks.find((item) => item.id.toString() === id);
+  const taskId = Number(id);
+  const task = useTask(taskId);
+
+  const status = useTaskStore((state) => state.status);
+  const updateTask = useTaskStore((state) => state.updateTask);
+
+  const headerHeight = useHeaderHeight();
 
   const close = () => {
     Keyboard.dismiss();
@@ -28,19 +41,18 @@ export default function EditTaskScreen() {
     }
   };
 
-  const handleSave = async (values: TaskFormValues) => {
-    if (!task) return;
-
+  const handleUpdate = (values: TaskFormValues) => {
     Keyboard.dismiss();
 
-    updateTask(task.id, {
-      title: values.title.trim(),
-      description:
-        values.description.trim() || "No description added.",
-      subject: values.subject.trim(),
-      dueDate: values.dueDate.trim() || "Not set",
-      priority: values.priority || task.priority,
-      notes: values.notes.trim() || "",
+    if (!task) return;
+
+    updateTask(taskId, {
+      title: values.title,
+      description: values.description,
+      subject: values.subject,
+      dueDate: values.dueDate,
+      priority: values.priority || "Medium",
+      notes: values.notes || undefined,
       studyDuration: values.studyDuration.trim()
         ? Number(values.studyDuration.replace(",", "."))
         : undefined,
@@ -49,25 +61,43 @@ export default function EditTaskScreen() {
     close();
   };
 
-  if (!task) {
+  if (status === "idle" || status === "loading") {
     return (
-      <SafeAreaView
+      <View
         style={[
-          styles.container,
+          styles.stateContainer,
           { backgroundColor: colors.background },
         ]}
       >
-        <View style={styles.notFound}>
-          <Text style={[styles.notFoundText, { color: colors.text }]}>
-            Task not found
-          </Text>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={[styles.stateText, { color: colors.muted }]}>
+          Loading task...
+        </Text>
+      </View>
+    );
+  }
 
-          <Pressable onPress={close}>
-            <Text style={[styles.backText, { color: colors.primary }]}>
-              Go back
-            </Text>
-          </Pressable>
-        </View>
+  if (!task || !Number.isFinite(taskId)) {
+    return (
+      <SafeAreaView
+        style={[
+          styles.stateContainer,
+          { backgroundColor: colors.background },
+        ]}
+      >
+        <Text style={[styles.notFoundText, { color: colors.text }]}>
+          Task not found
+        </Text>
+
+        <Pressable
+          onPress={close}
+          style={[
+            styles.button,
+            { backgroundColor: colors.primary },
+          ]}
+        >
+          <Text style={styles.buttonText}>Go back</Text>
+        </Pressable>
       </SafeAreaView>
     );
   }
@@ -90,8 +120,12 @@ export default function EditTaskScreen() {
             { borderBottomColor: colors.muted },
           ]}
         >
-          <Pressable onPress={close} hitSlop={12}>
-            <Text style={[styles.headerButton, { color: colors.primary }]}>
+          <Pressable
+            onPress={close}
+            hitSlop={12}
+            style={styles.headerButton}
+          >
+            <Text style={{ color: colors.primary, fontWeight: "700" }}>
               Cancel
             </Text>
           </Pressable>
@@ -111,10 +145,13 @@ export default function EditTaskScreen() {
             dueDate: task.dueDate === "Not set" ? "" : task.dueDate,
             priority: task.priority,
             notes: task.notes ?? "",
-            studyDuration: task.studyDuration?.toString() ?? "",
+            studyDuration:
+              task.studyDuration !== undefined
+                ? String(task.studyDuration)
+                : "",
           }}
           submitLabel="Save Changes"
-          onSubmit={handleSave}
+          onSubmit={handleUpdate}
         />
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -125,37 +162,56 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+
+  stateContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+  },
+
+  stateText: {
+    fontSize: 14,
+    marginTop: 12,
+    textAlign: "center",
+  },
+
+  notFoundText: {
+    fontSize: 18,
+    fontWeight: "600",
+    marginBottom: 20,
+  },
+
+  button: {
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 10,
+  },
+
+  buttonText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+  },
+
   header: {
-    minHeight: 56,
+    height: 60,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 20,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 1,
   },
+
   headerButton: {
-    width: 65,
-    fontSize: 15,
-    fontWeight: "600",
+    minWidth: 70,
+    minHeight: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 8,
   },
+
   headerTitle: {
     fontSize: 17,
     fontWeight: "700",
   },
-  notFound: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 16,
-  },
-  notFoundText: {
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  backText: {
-    fontSize: 16,
-    fontWeight: "600",
-  },
 });
-
-

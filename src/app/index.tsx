@@ -1,7 +1,6 @@
 
 import { Ionicons } from "@expo/vector-icons";
-import { router, useFocusEffect } from "expo-router";
-import { useCallback } from "react";
+import { router } from "expo-router";
 import {
   Pressable,
   ScrollView,
@@ -13,34 +12,26 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import TaskList from "../components/TaskList";
-import { useTasks } from "../context/TaskContext";
 import { useTheme } from "../hooks/useTheme";
+import { useTaskStore } from "../store/taskStore";
 
 export default function Index() {
   const { colors } = useTheme();
-  const { tasks, refreshTasks } = useTasks();
   const { width } = useWindowDimensions();
 
-  useFocusEffect(
-    useCallback(() => {
-      refreshTasks();
-    }, [refreshTasks])
-  );
+  const tasks = useTaskStore((state) => state.tasks);
 
   const completedTasks = tasks.filter(
     (task) => task.completed
   ).length;
 
-  const pendingTasks =
-    tasks.length - completedTasks;
+  const pendingTasks = tasks.length - completedTasks;
 
   const highPriorityTasks = tasks.filter(
-    (task) =>
-      task.priority === "High" && !task.completed
+    (task) => task.priority === "High" && !task.completed
   ).length;
 
-  const horizontalPadding =
-    width >= 600 ? 32 : 20;
+  const horizontalPadding = width >= 600 ? 32 : 20;
 
   return (
     <SafeAreaView
@@ -116,9 +107,7 @@ export default function Index() {
                 },
                 pressed && styles.pressed,
               ]}
-              onPress={() =>
-                router.push("/notifications")
-              }
+              onPress={() => router.push("/notifications")}
             >
               <Ionicons
                 name="notifications-outline"
@@ -137,13 +126,9 @@ export default function Index() {
                 },
                 pressed && styles.pressed,
               ]}
-              onPress={() =>
-                router.push("/profile")
-              }
+              onPress={() => router.push("/profile")}
             >
-              <Text style={styles.profileLetter}>
-                D
-              </Text>
+              <Text style={styles.profileLetter}>D</Text>
             </Pressable>
           </View>
         </View>
@@ -232,9 +217,7 @@ export default function Index() {
               styles.todayButton,
               pressed && styles.pressed,
             ]}
-            onPress={() =>
-              router.push("/today")
-            }
+            onPress={() => router.push("/today")}
           >
             <Ionicons
               name="calendar-outline"
@@ -406,9 +389,7 @@ export default function Index() {
                 },
                 pressed && styles.pressed,
               ]}
-              onPress={() =>
-                router.push("/new-task")
-              }
+              onPress={() => router.push("/new-task")}
             >
               <Ionicons
                 name="add"
@@ -425,10 +406,7 @@ export default function Index() {
 
         {/* TASK LIST */}
         <View style={styles.taskListContainer}>
-          <TaskList
-            tasks={tasks}
-            scrollEnabled={false}
-          />
+          <TaskList scrollEnabled={false} />
         </View>
 
         <View style={styles.bottomSpace} />
@@ -452,7 +430,6 @@ const styles = StyleSheet.create({
   },
 
   /* HEADER */
-
   topHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -538,7 +515,6 @@ const styles = StyleSheet.create({
   },
 
   /* HERO */
-
   hero: {
     minHeight: 350,
     borderRadius: 38,
@@ -601,7 +577,6 @@ const styles = StyleSheet.create({
   },
 
   /* OVERVIEW */
-
   overviewHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -641,7 +616,6 @@ const styles = StyleSheet.create({
   },
 
   /* STATS */
-
   statsContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -716,7 +690,6 @@ const styles = StyleSheet.create({
   },
 
   /* TASKS */
-
   tasksHeader: {
     marginBottom: 20,
   },
