@@ -6,7 +6,6 @@ import {
   Alert,
   FlatList,
   Pressable,
-  RefreshControl,
   StyleSheet,
   Text,
   View,
@@ -35,20 +34,15 @@ export default function TaskList({
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
 
-  // Zustand selectors with useShallow (Lab 10 - Task 7)
-  const { tasks, status } = useTaskStore(
+  const { tasks, hydrated } = useTaskStore(
     useShallow((state) => ({
       tasks: state.tasks,
-      status: state.status,
+      hydrated: state.hydrated,
     }))
   );
 
-  const error = useTaskStore((state) => state.error);
   const deleteTask = useTaskStore((state) => state.deleteTask);
-  const refresh = useTaskStore((state) => state.refresh);
-  const load = useTaskStore((state) => state.load);
 
-  const [refreshing, setRefreshing] = useState(false);
   const [selectedFilter, setSelectedFilter] =
     useState<FilterType>("All");
   const [selectedSort, setSelectedSort] =
@@ -108,12 +102,6 @@ export default function TaskList({
         },
       ]
     );
-  };
-
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    await refresh();
-    setRefreshing(false);
   };
 
   const renderTask = ({ item }: { item: Task }) => (
@@ -213,30 +201,6 @@ export default function TaskList({
     </View>
   );
 
-  const renderError = () => (
-    <View style={styles.stateContainer}>
-      <Text style={[styles.emptyTitle, { color: colors.text }]}>
-        Could not load tasks
-      </Text>
-
-      <Text style={[styles.stateText, { color: colors.muted }]}>
-        {error}
-      </Text>
-
-      <Pressable
-        onPress={load}
-        style={[
-          styles.retryButton,
-          { backgroundColor: colors.primary },
-        ]}
-        accessibilityRole="button"
-        accessibilityLabel="Try again to load tasks"
-      >
-        <Text style={styles.retryText}>Try again</Text>
-      </Pressable>
-    </View>
-  );
-
   const renderEmpty = () => {
     const hasNoTasks = tasks.length === 0;
 
@@ -257,12 +221,8 @@ export default function TaskList({
     );
   };
 
-  if (status === "idle" || status === "loading") {
+  if (!hydrated) {
     return renderLoading();
-  }
-
-  if (status === "error" && tasks.length === 0) {
-    return renderError();
   }
 
   return (
@@ -275,36 +235,10 @@ export default function TaskList({
       columnWrapperStyle={
         columns > 1 ? styles.columnWrapper : undefined
       }
-      ListHeaderComponent={
-        <>
-          {renderFilters()}
-          {error ? (
-            <View style={styles.errorBanner}>
-              <Text style={[styles.stateText, { color: colors.danger }]}>
-                {error}
-              </Text>
-              <Pressable onPress={load}>
-                <Text style={{ color: colors.primary, fontWeight: "600" }}>
-                  Try again
-                </Text>
-              </Pressable>
-            </View>
-          ) : null}
-        </>
-      }
+      ListHeaderComponent={renderFilters}
       ListEmptyComponent={renderEmpty}
       scrollEnabled={scrollEnabled}
       showsVerticalScrollIndicator={false}
-      refreshControl={
-        scrollEnabled ? (
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
-          />
-        ) : undefined
-      }
       contentContainerStyle={
         scrollEnabled ? styles.scrollContent : undefined
       }
@@ -352,19 +286,5 @@ const styles = StyleSheet.create({
     marginTop: 12,
     textAlign: "center",
   },
-  retryButton: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 10,
-    marginTop: 20,
-  },
-  retryText: {
-    color: "#FFFFFF",
-    fontWeight: "600",
-  },
-  errorBanner: {
-    padding: 12,
-    marginBottom: 16,
-    gap: 8,
-  },
 });
+

@@ -2,6 +2,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -20,6 +21,7 @@ export default function Index() {
   const { width } = useWindowDimensions();
 
   const tasks = useTaskStore((state) => state.tasks);
+  const hydrated = useTaskStore((state) => state.hydrated);
 
   const completedTasks = tasks.filter(
     (task) => task.completed
@@ -32,6 +34,26 @@ export default function Index() {
   ).length;
 
   const horizontalPadding = width >= 600 ? 32 : 20;
+
+  if (!hydrated) {
+    return (
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          {
+            backgroundColor: colors.background,
+            justifyContent: "center",
+            alignItems: "center",
+          },
+        ]}
+      >
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={{ color: colors.muted, marginTop: 12 }}>
+          Loading StudyFlow...
+        </Text>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView
@@ -114,7 +136,6 @@ export default function Index() {
                 size={22}
                 color={colors.text}
               />
-
               <View style={styles.notificationDot} />
             </Pressable>
 
@@ -240,12 +261,7 @@ export default function Index() {
 
         {/* STATS */}
         <View style={styles.statsContainer}>
-          <View
-            style={[
-              styles.statCard,
-              styles.totalCard,
-            ]}
-          >
+          <View style={[styles.statCard, styles.totalCard]}>
             <View style={styles.statTopRow}>
               <View style={styles.totalIcon}>
                 <Ionicons
@@ -271,12 +287,7 @@ export default function Index() {
             </Text>
           </View>
 
-          <View
-            style={[
-              styles.statCard,
-              styles.pendingCard,
-            ]}
-          >
+          <View style={[styles.statCard, styles.pendingCard]}>
             <View style={styles.statTopRow}>
               <View style={styles.pendingIcon}>
                 <Ionicons
@@ -302,12 +313,7 @@ export default function Index() {
             </Text>
           </View>
 
-          <View
-            style={[
-              styles.statCard,
-              styles.completedCard,
-            ]}
-          >
+          <View style={[styles.statCard, styles.completedCard]}>
             <View style={styles.statTopRow}>
               <View style={styles.completedIcon}>
                 <Ionicons
@@ -429,7 +435,6 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
   },
 
-  /* HEADER */
   topHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -514,7 +519,6 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.97 }],
   },
 
-  /* HERO */
   hero: {
     minHeight: 350,
     borderRadius: 38,
@@ -576,7 +580,6 @@ const styles = StyleSheet.create({
     bottom: -15,
   },
 
-  /* OVERVIEW */
   overviewHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -615,7 +618,6 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
 
-  /* STATS */
   statsContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -689,7 +691,6 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
-  /* TASKS */
   tasksHeader: {
     marginBottom: 20,
   },

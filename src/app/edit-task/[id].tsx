@@ -26,7 +26,7 @@ export default function EditTaskScreen() {
   const taskId = Number(id);
   const task = useTask(taskId);
 
-  const status = useTaskStore((state) => state.status);
+  const hydrated = useTaskStore((state) => state.hydrated);
   const updateTask = useTaskStore((state) => state.updateTask);
 
   const headerHeight = useHeaderHeight();
@@ -61,7 +61,8 @@ export default function EditTaskScreen() {
     close();
   };
 
-  if (status === "idle" || status === "loading") {
+  // Wait until saved tasks are loaded from device storage
+  if (!hydrated) {
     return (
       <View
         style={[

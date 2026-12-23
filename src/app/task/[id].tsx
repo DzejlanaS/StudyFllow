@@ -22,10 +22,10 @@ export default function TaskDetailScreen() {
 
   const taskId = Number(id);
   const task = useTask(taskId);
-  const status = useTaskStore((state) => state.status);
-  const error = useTaskStore((state) => state.error);
+  const hydrated = useTaskStore((state) => state.hydrated);
 
-  if (status === "idle" || status === "loading") {
+  // Wait until saved tasks are loaded from device storage
+  if (!hydrated) {
     return (
       <View
         style={[
@@ -36,25 +36,6 @@ export default function TaskDetailScreen() {
         <ActivityIndicator size="large" color={colors.primary} />
         <Text style={[styles.stateText, { color: colors.muted }]}>
           Loading task...
-        </Text>
-      </View>
-    );
-  }
-
-  if (status === "error") {
-    return (
-      <View
-        style={[
-          styles.stateContainer,
-          { backgroundColor: colors.background },
-        ]}
-      >
-        <Text style={[styles.notFoundText, { color: colors.text }]}>
-          Could not load task
-        </Text>
-
-        <Text style={[styles.stateText, { color: colors.muted }]}>
-          {error}
         </Text>
       </View>
     );
@@ -165,4 +146,5 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 });
+
 

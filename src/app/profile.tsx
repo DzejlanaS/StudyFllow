@@ -1,18 +1,54 @@
+
 import { Ionicons } from "@expo/vector-icons";
 import {
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useTheme } from "../hooks/useTheme";
+import { useTaskStore } from "../store/taskStore";
 
 export default function ProfileScreen() {
   const { colors, theme, toggleTheme } = useTheme();
+  const resetTasks = useTaskStore((state) => state.resetTasks);
 
   const isDark = theme === "dark";
+
+  const handleResetTasks = () => {
+    Alert.alert(
+      "Reset Tasks",
+      "Are you sure you want to reset all tasks? Your saved tasks will be deleted and the sample tasks will be restored.",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Reset",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await resetTasks();
+
+              Alert.alert(
+                "Success",
+                "Tasks have been successfully reset."
+              );
+            } catch {
+              Alert.alert(
+                "Error",
+                "Could not reset tasks. Please try again."
+              );
+            }
+          },
+        },
+      ]
+    );
+  };
 
   return (
     <SafeAreaView
@@ -130,6 +166,48 @@ export default function ProfileScreen() {
             color={colors.muted}
           />
         </Pressable>
+
+        {/* RESET TASKS */}
+        <Pressable
+          style={({ pressed }) => [
+            styles.resetButton,
+            {
+              backgroundColor: colors.card,
+              borderColor: "#EF4444",
+            },
+            pressed && styles.pressed,
+          ]}
+          onPress={handleResetTasks}
+        >
+          <View style={styles.themeLeft}>
+            <Ionicons
+              name="refresh-circle-outline"
+              size={25}
+              color="#EF4444"
+            />
+
+            <View>
+              <Text style={styles.resetTitle}>
+                Reset Tasks
+              </Text>
+
+              <Text
+                style={[
+                  styles.themeSubtitle,
+                  { color: colors.muted },
+                ]}
+              >
+                Restore the original sample tasks
+              </Text>
+            </View>
+          </View>
+
+          <Ionicons
+            name="chevron-forward"
+            size={22}
+            color={colors.muted}
+          />
+        </Pressable>
       </View>
     </SafeAreaView>
   );
@@ -208,6 +286,24 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginLeft: 14,
     marginTop: 3,
+  },
+
+  resetButton: {
+    width: "100%",
+    marginTop: 15,
+    padding: 20,
+    borderRadius: 16,
+    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+
+  resetTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#EF4444",
+    marginLeft: 14,
   },
 
   pressed: {

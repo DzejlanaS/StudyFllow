@@ -2,6 +2,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -65,7 +66,9 @@ function getCalendarDays(year: number, month: number) {
 
 export default function TodayScreen() {
   const { colors } = useTheme();
+
   const tasks = useTaskStore((state) => state.tasks);
+  const hydrated = useTaskStore((state) => state.hydrated);
 
   const today = new Date();
 
@@ -120,6 +123,27 @@ export default function TodayScreen() {
       currentYear === today.getFullYear()
     );
   };
+
+  // Wait until persisted tasks are loaded from device storage
+  if (!hydrated) {
+    return (
+      <SafeAreaView
+        style={[
+          styles.container,
+          {
+            backgroundColor: colors.background,
+            justifyContent: "center",
+            alignItems: "center",
+          },
+        ]}
+      >
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={{ color: colors.muted, marginTop: 12 }}>
+          Loading StudyFlow...
+        </Text>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView
